@@ -95,6 +95,7 @@
                 <span class="score-sub" id="correct-count">0/14 ý đúng</span>
             </div>
             <p id="feedback-message" style="font-weight: 600; font-size: 1.05rem; margin-bottom: 10px;"></p>
+            <div id="wrong-questions" style="display: none; text-align: left; max-width: 600px; margin: 0 auto 15px; padding: 14px 16px; border-radius: 10px; background: var(--danger-bg); color: #7f1d1d;"></div>
             <p id="status-message" style="font-size: 0.95rem; color: var(--success); font-weight: 600; margin-bottom: 15px;"></p>
             
             <div class="action-buttons">
@@ -322,7 +323,8 @@
                 expBox.style.display = "block";
             });
 
-            document.querySelectorAll('.drop-zone').forEach((zone, idx) => {
+            const partZoneCounts = { 2: 0, 3: 0 };
+            document.querySelectorAll('.drop-zone').forEach((zone) => {
                 const userAns = zone.dataset.value || "";
                 const correctAns = zone.dataset.answer;
                 if (userAns === correctAns) {
@@ -330,7 +332,10 @@
                     zone.style.background = "var(--success-bg)";
                 } else {
                     zone.style.background = "var(--danger-bg)";
-                    wrongList.push(`Ô kéo thả ${idx + 1}`);
+                    const part = Number(zone.dataset.part);
+                    partZoneCounts[part] += 1;
+                    const questionLabel = part === 2 ? 'Câu 7' : 'Bảng kiểu dinh dưỡng';
+                    wrongList.push(`${questionLabel} - ô ${partZoneCounts[part]}`);
                 }
             });
 
@@ -352,6 +357,16 @@
             document.getElementById('final-score').textContent = `${finalScore}/10`;
             document.getElementById('correct-count').textContent = `Đúng ${correctItems}/14 ý`;
             document.getElementById('feedback-message').textContent = finalScore >= 8 ? "🌟 Xuất sắc!" : "👍 Đã hoàn thành bài kiểm tra!";
+            const wrongQuestions = document.getElementById('wrong-questions');
+            if (wrongList.length) {
+                wrongQuestions.innerHTML = `<strong>❌ Câu/ô trả lời sai:</strong><br>${wrongList.join('<br>')}`;
+                wrongQuestions.style.display = 'block';
+            } else {
+                wrongQuestions.innerHTML = '<strong>✅ Bạn đã trả lời đúng tất cả!</strong>';
+                wrongQuestions.style.display = 'block';
+                wrongQuestions.style.background = 'var(--success-bg)';
+                wrongQuestions.style.color = '#14532d';
+            }
 
             document.querySelector('#quiz-form button[type="submit"]').style.display = 'none';
             const resPanel = document.getElementById('result-panel');
